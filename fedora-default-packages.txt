@@ -4,6 +4,7 @@ git
 vim-default-editor
 vim-enhanced
 htop
+btop
 lm_sensors
 dmidecode
 lshw
