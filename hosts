@@ -1,7 +1,7 @@
-t14s ansible_host=192.168.178.21 ansible_user=tux
+laptop ansible_host=192.168.178.31 ansible_user=ansible
 
 [fedora-desktop-hosts]
-t14s
+laptop
 
 [fedora-desktops]
-t14s
+laptop
