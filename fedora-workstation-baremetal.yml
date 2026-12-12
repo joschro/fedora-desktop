@@ -2,6 +2,7 @@
 - name: Set up bare metal system as a workstation
   hosts: fedora-desktop-hosts
   gather_facts: yes
+  ansible_become_method: sudo
   vars:
     myhostame: fedora.local
     reboot: no
@@ -52,17 +53,17 @@
     - name: Download unwanted package collections
       get_url:
         url: https://github.com/joschro/fedora-desktop/raw/main/fedora-absent-packages.txt
-        dest: .
+        dest: "{{ playbook_dir }}/"
 
     - name: Download bare metal package collections
       get_url:
         url: https://github.com/joschro/fedora-desktop/raw/main/fedora-baremetal-packages.txt
-        dest: .
+        dest: "{{ playbook_dir }}/"
 
     - name: Download default package collections
       get_url:
         url: https://github.com/joschro/fedora-desktop/raw/main/fedora-default-packages.txt
-        dest: .
+        dest: "{{ playbook_dir }}/"
 
     - name: Update packages
       become: yes
@@ -75,7 +76,7 @@
       package:
         name: "{{item}}"
         state: absent
-      loop: "{{ lookup('file', 'fedora-absent-packages.txt').splitlines() }}"
+      loop: "{{ lookup('file', playbook_dir + 'fedora-absent-packages.txt').splitlines() }}"
 
     - name: Install bare metal packages
       become: yes
@@ -83,14 +84,14 @@
       package:
         name: "{{item}}"
         state: present
-      loop: "{{ lookup('file', 'fedora-baremetal-packages.txt').splitlines() }}"
+      loop: "{{ lookup('file', playbook_dir + 'fedora-baremetal-packages.txt').splitlines() }}"
 
     - name: Install default packages
       become: yes
       package:
         name: "{{item}}"
         state: present
-      loop: "{{ lookup('file', 'fedora-default-packages.txt').splitlines() }}"
+      loop: "{{ lookup('file', playbook_dir + 'fedora-default-packages.txt').splitlines() }}"
 
     - name: Source required roles
       local_action: command ansible-galaxy install -r requirements.yml
