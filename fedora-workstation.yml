@@ -2,6 +2,7 @@
 - name: Set up workstation as a desktop
   hosts: fedora-desktops
   gather_facts: yes
+  become_method: sudo
   vars:
     myhostame: fedora.vm
   #vars_files:
@@ -54,38 +55,38 @@
     - name: Download unwanted package collections
       get_url:
         url: https://github.com/joschro/fedora-desktop/raw/main/fedora-absent-packages.txt
-        dest: .
+        dest: "{{ playbook_dir }}/"
 
     - name: Download default package collections
       get_url:
         url: https://github.com/joschro/fedora-desktop/raw/main/fedora-default-packages.txt
-        dest: .
+        dest: "{{ playbook_dir }}/"
 
     - name: Download desktop package collections
       get_url:
         url: https://github.com/joschro/fedora-desktop/raw/main/fedora-desktop-packages.txt
-        dest: .
+        dest: "{{ playbook_dir }}/"
 
     - name: Remove unwanted packages
       become: yes
       package:
         name: "{{item}}"
         state: absent
-      loop: "{{ lookup('file', 'fedora-absent-packages.txt').splitlines() }}"
+      loop: "{{ lookup('file', playbook_dir + '/fedora-absent-packages.txt').splitlines() }}"
 
     - name: Install default packages
       become: yes
       package:
         name: "{{item}}"
         state: present
-      loop: "{{ lookup('file', 'fedora-default-packages.txt').splitlines() }}"
+      loop: "{{ lookup('file', playbook_dir + '/fedora-default-packages.txt').splitlines() }}"
 
     - name: Install desktop packages
       become: yes
       package:
         name: "{{item}}"
         state: present
-      loop: "{{ lookup('file', 'fedora-desktop-packages.txt').splitlines() }}"
+      loop: "{{ lookup('file', playbook_dir + '/fedora-desktop-packages.txt').splitlines() }}"
 
     - name: Enable google-chrome repo
       become: yes
